@@ -531,3 +531,68 @@ fn set_start_and_end_without_finalize_only_moves_start() {
     assert_eq!(selection.start, Position::new(13, 5));
     assert_eq!(selection.end, word_end);
 }
+
+#[test]
+fn keyboard_selection_start() {
+    let mut selection = Selection::default();
+    let cursor_pos = Position::new(5, 10);
+    selection.start(cursor_pos);
+
+    assert!(selection.active);
+    assert_eq!(selection.start, cursor_pos);
+    assert_eq!(selection.end, cursor_pos);
+}
+
+#[test]
+fn keyboard_selection_extend_down() {
+    let mut selection = Selection::default();
+    let cursor_pos = Position::new(5, 10);
+    selection.start(cursor_pos);
+
+    let new_pos = Position::new(6, 10);
+    selection.to(new_pos);
+
+    assert_eq!(selection.start, cursor_pos);
+    assert_eq!(selection.end, new_pos);
+}
+
+#[test]
+fn keyboard_selection_extend_right() {
+    let mut selection = Selection::default();
+    let cursor_pos = Position::new(5, 10);
+    selection.start(cursor_pos);
+
+    let new_pos = Position::new(5, 11);
+    selection.to(new_pos);
+
+    assert_eq!(selection.start, cursor_pos);
+    assert_eq!(selection.end, new_pos);
+}
+
+#[test]
+fn keyboard_selection_cancel() {
+    let mut selection = Selection::default();
+    selection.start(Position::new(5, 10));
+    selection.to(Position::new(10, 20));
+
+    selection.reset();
+
+    assert!(selection.is_empty());
+    assert_eq!(selection.start, Position::new(0, 0));
+    assert_eq!(selection.end, Position::new(0, 0));
+}
+
+#[test]
+fn keyboard_selection_line_mode() {
+    let mut selection = Selection::default();
+    let line = 5;
+    let last_col = 79u16;
+    let start = Position::new(line, 0);
+    let end = Position::new(line, last_col);
+    selection.set_start_and_end_positions(start, end);
+
+    assert!(selection.active);
+    assert_eq!(selection.start.column.0, 0);
+    assert_eq!(selection.end.column.0, last_col as usize);
+    assert_eq!(selection.start.line, selection.end.line);
+}

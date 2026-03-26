@@ -1874,7 +1874,24 @@ impl TryFrom<Action> for ProtobufAction {
             | Action::SaveSession
             | Action::ListTabs { .. }
             | Action::CurrentTabInfo { .. }
-            | Action::SetPaneColor { .. } => Err("Unsupported action"),
+            | Action::SetPaneColor { .. }
+            | Action::SelectMoveCursorUp
+            | Action::SelectMoveCursorDown
+            | Action::SelectMoveCursorLeft
+            | Action::SelectMoveCursorRight
+            | Action::SelectMoveCursorWordForward
+            | Action::SelectMoveCursorWordBackward
+            | Action::SelectMoveCursorLineStart
+            | Action::SelectMoveCursorLineEnd
+            | Action::SelectMoveCursorHalfPageUp
+            | Action::SelectMoveCursorHalfPageDown
+            | Action::SelectMoveCursorTop
+            | Action::SelectMoveCursorBottom
+            | Action::SelectStart
+            | Action::SelectStartLine
+            | Action::SelectCopy
+            | Action::SelectCopyAndExit
+            | Action::SelectCancel => Err("Unsupported action"),
         }
     }
 }

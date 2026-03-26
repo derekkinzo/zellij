@@ -1711,6 +1711,26 @@ impl From<crate::input::actions::Action>
                     direction: direction_to_proto_i32(direction),
                 })
             },
+            // Select mode actions - not yet wired through IPC
+            crate::input::actions::Action::SelectMoveCursorUp
+            | crate::input::actions::Action::SelectMoveCursorDown
+            | crate::input::actions::Action::SelectMoveCursorLeft
+            | crate::input::actions::Action::SelectMoveCursorRight
+            | crate::input::actions::Action::SelectMoveCursorWordForward
+            | crate::input::actions::Action::SelectMoveCursorWordBackward
+            | crate::input::actions::Action::SelectMoveCursorLineStart
+            | crate::input::actions::Action::SelectMoveCursorLineEnd
+            | crate::input::actions::Action::SelectMoveCursorHalfPageUp
+            | crate::input::actions::Action::SelectMoveCursorHalfPageDown
+            | crate::input::actions::Action::SelectMoveCursorTop
+            | crate::input::actions::Action::SelectMoveCursorBottom
+            | crate::input::actions::Action::SelectStart
+            | crate::input::actions::Action::SelectStartLine
+            | crate::input::actions::Action::SelectCopy
+            | crate::input::actions::Action::SelectCopyAndExit
+            | crate::input::actions::Action::SelectCancel => {
+                ActionType::NoOp(NoOpAction {})
+            },
         };
 
         Self {
@@ -2893,6 +2913,7 @@ fn input_mode_to_proto_i32(mode: InputMode) -> i32 {
         InputMode::Move => ProtoInputMode::Move as i32,
         InputMode::Prompt => ProtoInputMode::Prompt as i32,
         InputMode::Tmux => ProtoInputMode::Tmux as i32,
+        InputMode::Select => ProtoInputMode::Select as i32,
     }
 }
 
@@ -2912,6 +2933,7 @@ fn proto_i32_to_input_mode(i: i32) -> Result<InputMode> {
         Some(ProtoInputMode::Move) => Ok(InputMode::Move),
         Some(ProtoInputMode::Prompt) => Ok(InputMode::Prompt),
         Some(ProtoInputMode::Tmux) => Ok(InputMode::Tmux),
+        Some(ProtoInputMode::Select) => Ok(InputMode::Select),
         _ => Err(anyhow!("Invalid InputMode value: {}", i)),
     }
 }

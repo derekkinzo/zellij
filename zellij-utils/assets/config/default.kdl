@@ -81,8 +81,28 @@ keybinds {
         bind "Ctrl b" "PageUp" "Left" "h" { PageScrollUp; }
         bind "d" { HalfPageScrollDown; }
         bind "u" { HalfPageScrollUp; }
+        bind "v" { SwitchToMode "Select"; }
         // uncomment this and adjust key if using copy_on_select=false
         // bind "Alt c" { Copy; }
+    }
+    select {
+        bind "h" "Left" { SelectMoveCursorLeft; }
+        bind "j" "Down" { SelectMoveCursorDown; }
+        bind "k" "Up" { SelectMoveCursorUp; }
+        bind "l" "Right" { SelectMoveCursorRight; }
+        bind "w" { SelectMoveCursorWordForward; }
+        bind "b" { SelectMoveCursorWordBackward; }
+        bind "0" { SelectMoveCursorLineStart; }
+        bind "$" { SelectMoveCursorLineEnd; }
+        bind "d" { SelectMoveCursorHalfPageDown; }
+        bind "u" { SelectMoveCursorHalfPageUp; }
+        bind "g" { SelectMoveCursorTop; }
+        bind "G" { SelectMoveCursorBottom; }
+        bind "v" { SelectStart; }
+        bind "V" { SelectStartLine; }
+        bind "y" "Enter" { SelectCopyAndExit; }
+        bind "Esc" "Ctrl c" { SelectCancel; SwitchToMode "Normal"; }
+        bind "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
     }
     search {
         bind "Ctrl s" { SwitchToMode "Normal"; }
@@ -199,7 +219,7 @@ keybinds {
         bind "Alt p" { TogglePaneInGroup; }
         bind "Alt Shift p" { ToggleGroupMarking; }
     }
-    shared_except "normal" "locked" {
+    shared_except "normal" "locked" "select" {
         bind "Enter" "Esc" { SwitchToMode "Normal"; }
     }
     shared_except "pane" "locked" {
@@ -208,7 +228,7 @@ keybinds {
     shared_except "resize" "locked" {
         bind "Ctrl n" { SwitchToMode "Resize"; }
     }
-    shared_except "scroll" "locked" {
+    shared_except "scroll" "select" "locked" {
         bind "Ctrl s" { SwitchToMode "Scroll"; }
     }
     shared_except "session" "locked" {

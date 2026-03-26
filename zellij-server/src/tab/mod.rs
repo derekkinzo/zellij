@@ -323,6 +323,25 @@ pub trait Pane {
     fn get_selected_text(&self, _client_id: ClientId) -> Option<String> {
         None
     }
+    // ── Selection cursor trait methods ────────────────────────────────
+    fn init_selection_cursor(&mut self) {}
+    fn move_selection_cursor_up(&mut self) {}
+    fn move_selection_cursor_down(&mut self) {}
+    fn move_selection_cursor_left(&mut self) {}
+    fn move_selection_cursor_right(&mut self) {}
+    fn move_selection_cursor_word_forward(&mut self) {}
+    fn move_selection_cursor_word_backward(&mut self) {}
+    fn move_selection_cursor_line_start(&mut self) {}
+    fn move_selection_cursor_line_end(&mut self) {}
+    fn move_selection_cursor_half_page_up(&mut self) {}
+    fn move_selection_cursor_half_page_down(&mut self) {}
+    fn move_selection_cursor_top(&mut self) {}
+    fn move_selection_cursor_bottom(&mut self) {}
+    fn clear_selection_cursor(&mut self) {}
+    fn start_keyboard_selection(&mut self) {}
+    fn start_keyboard_line_selection(&mut self) {}
+    fn end_keyboard_selection(&mut self) {}
+    fn cancel_keyboard_selection(&mut self) {}
     fn set_pane_default_colors(&mut self, _fg: Option<String>, _bg: Option<String>) {}
     fn get_pane_default_colors(&self) -> (Option<String>, Option<String>) {
         (None, None)
@@ -4445,6 +4464,98 @@ impl Tab {
         Ok(())
     }
 
+    // ── Selection cursor Tab methods ──────────────────────────────────
+    pub fn init_selection_cursor(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.init_selection_cursor();
+        }
+    }
+    pub fn move_selection_cursor_up(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_up();
+        }
+    }
+    pub fn move_selection_cursor_down(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_down();
+        }
+    }
+    pub fn move_selection_cursor_left(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_left();
+        }
+    }
+    pub fn move_selection_cursor_right(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_right();
+        }
+    }
+    pub fn move_selection_cursor_word_forward(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_word_forward();
+        }
+    }
+    pub fn move_selection_cursor_word_backward(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_word_backward();
+        }
+    }
+    pub fn move_selection_cursor_line_start(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_line_start();
+        }
+    }
+    pub fn move_selection_cursor_line_end(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_line_end();
+        }
+    }
+    pub fn move_selection_cursor_half_page_up(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_half_page_up();
+        }
+    }
+    pub fn move_selection_cursor_half_page_down(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_half_page_down();
+        }
+    }
+    pub fn move_selection_cursor_top(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_top();
+        }
+    }
+    pub fn move_selection_cursor_bottom(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_bottom();
+        }
+    }
+    pub fn clear_selection_cursor(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.clear_selection_cursor();
+        }
+    }
+    pub fn start_keyboard_selection(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.start_keyboard_selection();
+        }
+    }
+    pub fn start_keyboard_line_selection(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.start_keyboard_line_selection();
+        }
+    }
+    pub fn end_keyboard_selection(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.end_keyboard_selection();
+        }
+    }
+    pub fn cancel_keyboard_selection(&mut self, client_id: ClientId) {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.cancel_keyboard_selection();
+        }
+    }
+
     pub fn handle_scrollwheel_up(
         &mut self,
         point: &Position,
@@ -4560,6 +4671,128 @@ impl Tab {
                     format!("failed to inform plugins about copy selection for client {client_id}")
                 })
                 .non_fatal();
+        }
+        Ok(())
+    }
+    // ── Keyboard selection (Select mode) ─────────────────────────────
+    pub fn select_move_cursor_up(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_up();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_down(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_down();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_left(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_left();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_right(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_right();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_word_forward(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_word_forward();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_word_backward(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_word_backward();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_line_start(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_line_start();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_line_end(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_line_end();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_half_page_up(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_half_page_up();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_half_page_down(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_half_page_down();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_top(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_top();
+        }
+        Ok(())
+    }
+    pub fn select_move_cursor_bottom(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.move_selection_cursor_bottom();
+        }
+        Ok(())
+    }
+    pub fn select_start(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.start_keyboard_selection();
+        }
+        Ok(())
+    }
+    pub fn select_start_line(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.start_keyboard_line_selection();
+        }
+        Ok(())
+    }
+    pub fn select_copy(&self, client_id: ClientId) -> Result<()> {
+        let selected_text = self
+            .get_active_pane(client_id)
+            .and_then(|p| p.get_selected_text(client_id));
+        if let Some(selected_text) = selected_text {
+            self.write_selection_to_clipboard(&selected_text)
+                .with_context(|| {
+                    format!("failed to write selection to clipboard for client {client_id}")
+                })?;
+            self.senders
+                .send_to_plugin(PluginInstruction::Update(vec![(
+                    None,
+                    None,
+                    Event::CopyToClipboard(self.clipboard_provider.as_copy_destination()),
+                )]))
+                .with_context(|| {
+                    format!("failed to inform plugins about copy selection for client {client_id}")
+                })
+                .non_fatal();
+        }
+        Ok(())
+    }
+    pub fn select_copy_and_exit(&mut self, client_id: ClientId) -> Result<()> {
+        self.select_copy(client_id)?;
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.end_keyboard_selection();
+            active_pane.clear_selection_cursor();
+        }
+        Ok(())
+    }
+    pub fn select_cancel(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
+            active_pane.cancel_keyboard_selection();
+            active_pane.clear_selection_cursor();
         }
         Ok(())
     }

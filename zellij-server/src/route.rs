@@ -1173,6 +1173,142 @@ pub(crate) fn route_action(
                 ))
                 .with_context(err_context)?;
         },
+        Action::SelectMoveCursorUp => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorUp(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorDown => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorDown(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorLeft => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorLeft(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorRight => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorRight(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorWordForward => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorWordForward(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorWordBackward => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorWordBackward(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorLineStart => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorLineStart(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorLineEnd => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorLineEnd(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorHalfPageUp => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorHalfPageUp(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorHalfPageDown => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorHalfPageDown(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorTop => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorTop(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectMoveCursorBottom => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectMoveCursorBottom(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectStart => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectStart(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectStartLine => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectStartLine(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectCopy => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectCopy(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectCopyAndExit => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectCopyAndExit(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::SelectCancel => {
+            senders
+                .send_to_screen(ScreenInstruction::SelectCancel(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
         Action::Confirm => {
             // no-op, these are deprecated and should be removed when we upgrade the server/client
             // contract

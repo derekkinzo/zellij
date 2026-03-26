@@ -5365,3 +5365,55 @@ fn layer_ordering() {
     assert!(HighlightLayer::Hint < HighlightLayer::Tool);
     assert!(HighlightLayer::Tool < HighlightLayer::ActionFeedback);
 }
+
+#[test]
+fn cursor_init_at_center() {
+    let mut grid = create_grid_with_content("hello\n");
+    grid.init_selection_cursor();
+
+    let pos = grid.selection_cursor.unwrap();
+    assert_eq!(pos.line.0 as usize, grid.height / 2);
+    assert_eq!(pos.column.0, grid.width / 2);
+}
+
+#[test]
+fn cursor_move_up_at_top_scrolls() {
+    let content = (0..30).map(|i| format!("line {i}\n")).collect::<String>();
+    let mut grid = create_grid_with_content(&content);
+    // push extra lines so lines_above is populated
+    for _ in 0..10 {
+        grid.add_canonical_line();
+    }
+    grid.init_selection_cursor();
+    // move cursor to line 0
+    if let Some(ref mut pos) = grid.selection_cursor {
+        pos.line.0 = 0;
+    }
+    let lines_above_before = grid.lines_above.len();
+    grid.move_selection_cursor_up();
+    // cursor should still be at line 0, and scroll should have happened
+    let pos = grid.selection_cursor.unwrap();
+    assert_eq!(pos.line.0, 0);
+    assert!(grid.lines_above.len() < lines_above_before);
+}
+
+#[test]
+fn cursor_move_down_at_bottom_scrolls() {
+    let content = (0..30).map(|i| format!("line {i}\n")).collect::<String>();
+    let mut grid = create_grid_with_content(&content);
+    grid.init_selection_cursor();
+    // scroll up first to populate lines_below
+    for _ in 0..5 {
+        grid.scroll_up_one_line();
+    }
+    // move cursor to last visible line
+    let last_line = grid.height.saturating_sub(1);
+    if let Some(ref mut pos) = grid.selection_cursor {
+        pos.line.0 = last_line as isize;
+    }
+    let lines_below_before = grid.lines_below.len();
+    grid.move_selection_cursor_down();
+    let pos = grid.selection_cursor.unwrap();
+    assert_eq!(pos.line.0 as usize, last_line);
+    assert!(grid.lines_below.len() < lines_below_before);
+}

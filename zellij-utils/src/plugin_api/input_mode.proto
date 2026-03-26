@@ -37,4 +37,6 @@ enum InputMode {
     Prompt = 12;
     /// `Tmux` mode allows for basic tmux keybindings functionality
     Tmux = 13;
+    /// `Select` mode allows keyboard-driven text selection within a pane
+    Select = 14;
 }

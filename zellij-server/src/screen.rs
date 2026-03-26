@@ -428,6 +428,24 @@ pub enum ScreenInstruction {
     ChangeModeForAllClients(ModeInfo, Option<NotificationEnd>),
     MouseEvent(MouseEvent, ClientId, Option<NotificationEnd>),
     Copy(ClientId, Option<NotificationEnd>),
+    // Keyboard selection actions
+    SelectMoveCursorUp(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorDown(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorLeft(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorRight(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorWordForward(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorWordBackward(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorLineStart(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorLineEnd(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorHalfPageUp(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorHalfPageDown(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorTop(ClientId, Option<NotificationEnd>),
+    SelectMoveCursorBottom(ClientId, Option<NotificationEnd>),
+    SelectStart(ClientId, Option<NotificationEnd>),
+    SelectStartLine(ClientId, Option<NotificationEnd>),
+    SelectCopy(ClientId, Option<NotificationEnd>),
+    SelectCopyAndExit(ClientId, Option<NotificationEnd>),
+    SelectCancel(ClientId, Option<NotificationEnd>),
     AddClient(
         ClientId,
         bool,                // is_web_client
@@ -856,6 +874,36 @@ impl From<&ScreenInstruction> for ScreenContext {
             ScreenInstruction::ScrollDownAt(..) => ScreenContext::ScrollDownAt,
             ScreenInstruction::MouseEvent(..) => ScreenContext::MouseEvent,
             ScreenInstruction::Copy(..) => ScreenContext::Copy,
+            // Keyboard selection actions
+            ScreenInstruction::SelectMoveCursorUp(..) => ScreenContext::SelectMoveCursorUp,
+            ScreenInstruction::SelectMoveCursorDown(..) => ScreenContext::SelectMoveCursorDown,
+            ScreenInstruction::SelectMoveCursorLeft(..) => ScreenContext::SelectMoveCursorLeft,
+            ScreenInstruction::SelectMoveCursorRight(..) => ScreenContext::SelectMoveCursorRight,
+            ScreenInstruction::SelectMoveCursorWordForward(..) => {
+                ScreenContext::SelectMoveCursorWordForward
+            },
+            ScreenInstruction::SelectMoveCursorWordBackward(..) => {
+                ScreenContext::SelectMoveCursorWordBackward
+            },
+            ScreenInstruction::SelectMoveCursorLineStart(..) => {
+                ScreenContext::SelectMoveCursorLineStart
+            },
+            ScreenInstruction::SelectMoveCursorLineEnd(..) => {
+                ScreenContext::SelectMoveCursorLineEnd
+            },
+            ScreenInstruction::SelectMoveCursorHalfPageUp(..) => {
+                ScreenContext::SelectMoveCursorHalfPageUp
+            },
+            ScreenInstruction::SelectMoveCursorHalfPageDown(..) => {
+                ScreenContext::SelectMoveCursorHalfPageDown
+            },
+            ScreenInstruction::SelectMoveCursorTop(..) => ScreenContext::SelectMoveCursorTop,
+            ScreenInstruction::SelectMoveCursorBottom(..) => ScreenContext::SelectMoveCursorBottom,
+            ScreenInstruction::SelectStart(..) => ScreenContext::SelectStart,
+            ScreenInstruction::SelectStartLine(..) => ScreenContext::SelectStartLine,
+            ScreenInstruction::SelectCopy(..) => ScreenContext::SelectCopy,
+            ScreenInstruction::SelectCopyAndExit(..) => ScreenContext::SelectCopyAndExit,
+            ScreenInstruction::SelectCancel(..) => ScreenContext::SelectCancel,
             ScreenInstruction::ToggleTab(..) => ScreenContext::ToggleTab,
             ScreenInstruction::AddClient(..) => ScreenContext::AddClient,
             ScreenInstruction::RemoveClient(..) => ScreenContext::RemoveClient,
@@ -3082,11 +3130,12 @@ impl Screen {
         };
 
         // If we leave the Search-related modes, we need to clear all previous searches
-        let search_related_modes = [InputMode::EnterSearch, InputMode::Search, InputMode::Scroll];
+        let search_related_modes = [InputMode::EnterSearch, InputMode::Search, InputMode::Scroll, InputMode::Select];
         if search_related_modes.contains(&previous_mode)
             && !search_related_modes.contains(&mode_info.mode)
         {
             active_tab!(self, client_id, |tab: &mut Tab| tab.clear_search(client_id));
+            active_tab!(self, client_id, |tab: &mut Tab| tab.select_cancel(client_id));
         }
 
         if previous_mode == InputMode::Scroll
@@ -6368,6 +6417,122 @@ pub(crate) fn screen_thread_main(
             ) => {
                 active_tab!(screen, client_id, |tab: &mut Tab| tab
                     .copy_selection(client_id), ?);
+                screen.render(None)?;
+            },
+            // Keyboard selection action handlers
+            ScreenInstruction::SelectMoveCursorUp(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_up(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorDown(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_down(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorLeft(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_left(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorRight(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_right(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorWordForward(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_word_forward(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorWordBackward(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_word_backward(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorLineStart(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_line_start(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorLineEnd(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_line_end(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorHalfPageUp(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_half_page_up(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorHalfPageDown(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_half_page_down(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorTop(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_top(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectMoveCursorBottom(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_move_cursor_bottom(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectStart(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_start(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectStartLine(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_start_line(client_id), ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectCopy(client_id, _completion_tx) => {
+                active_tab!(screen, client_id, |tab: &mut Tab| tab
+                    .select_copy(client_id), ?);
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectCopyAndExit(client_id, _completion_tx) => {
+                active_tab!(screen, client_id, |tab: &mut Tab| tab
+                    .select_copy_and_exit(client_id), ?);
+                screen.render(None)?;
+            },
+            ScreenInstruction::SelectCancel(client_id, _completion_tx) => {
+                active_tab_and_connected_client_id!(
+                    screen, client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.select_cancel(client_id), ?
+                );
                 screen.render(None)?;
             },
             ScreenInstruction::Exit => {

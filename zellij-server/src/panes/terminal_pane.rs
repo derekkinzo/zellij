@@ -631,6 +631,62 @@ impl Pane for TerminalPane {
         self.grid.get_selected_text()
     }
 
+    // ── Selection cursor delegation ───────────────────────────────────
+    fn init_selection_cursor(&mut self) {
+        self.grid.init_selection_cursor();
+    }
+    fn move_selection_cursor_up(&mut self) {
+        self.grid.move_selection_cursor_up();
+    }
+    fn move_selection_cursor_down(&mut self) {
+        self.grid.move_selection_cursor_down();
+    }
+    fn move_selection_cursor_left(&mut self) {
+        self.grid.move_selection_cursor_left();
+    }
+    fn move_selection_cursor_right(&mut self) {
+        self.grid.move_selection_cursor_right();
+    }
+    fn move_selection_cursor_word_forward(&mut self) {
+        self.grid.move_selection_cursor_word_forward();
+    }
+    fn move_selection_cursor_word_backward(&mut self) {
+        self.grid.move_selection_cursor_word_backward();
+    }
+    fn move_selection_cursor_line_start(&mut self) {
+        self.grid.move_selection_cursor_line_start();
+    }
+    fn move_selection_cursor_line_end(&mut self) {
+        self.grid.move_selection_cursor_line_end();
+    }
+    fn move_selection_cursor_half_page_up(&mut self) {
+        self.grid.move_selection_cursor_half_page_up();
+    }
+    fn move_selection_cursor_half_page_down(&mut self) {
+        self.grid.move_selection_cursor_half_page_down();
+    }
+    fn move_selection_cursor_top(&mut self) {
+        self.grid.move_selection_cursor_top();
+    }
+    fn move_selection_cursor_bottom(&mut self) {
+        self.grid.move_selection_cursor_bottom();
+    }
+    fn clear_selection_cursor(&mut self) {
+        self.grid.clear_selection_cursor();
+    }
+    fn start_keyboard_selection(&mut self) {
+        self.grid.start_keyboard_selection();
+    }
+    fn start_keyboard_line_selection(&mut self) {
+        self.grid.start_keyboard_line_selection();
+    }
+    fn end_keyboard_selection(&mut self) {
+        self.grid.end_keyboard_selection();
+    }
+    fn cancel_keyboard_selection(&mut self) {
+        self.grid.cancel_keyboard_selection();
+    }
+
     fn set_frame(&mut self, _frame: bool) {
         self.frame.clear();
     }

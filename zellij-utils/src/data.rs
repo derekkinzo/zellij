@@ -1174,6 +1174,9 @@ pub enum InputMode {
     /// `Tmux` mode allows for basic tmux keybindings functionality
     #[serde(alias = "tmux")]
     Tmux,
+    /// `Select` mode allows keyboard-driven text selection within a pane
+    #[serde(alias = "select")]
+    Select,
 }
 
 impl Default for InputMode {
@@ -1319,6 +1322,7 @@ impl FromStr for InputMode {
             "prompt" | "Prompt" => Ok(InputMode::Prompt),
             "tmux" | "Tmux" => Ok(InputMode::Tmux),
             "entersearch" | "Entersearch" | "EnterSearch" => Ok(InputMode::EnterSearch),
+            "select" | "Select" => Ok(InputMode::Select),
             e => Err(ConversionError::UnknownInputMode(e.into())),
         }
     }

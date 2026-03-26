@@ -543,6 +543,8 @@ pub struct Grid {
     // key: plugin_id (u32), inner vec: (pattern, compiled) pairs
     pub hover_position: Option<Position>, // pane-relative cursor cell; None when outside pane
     pub cached_hover_tooltip: Option<String>,
+    pub selection_cursor: Option<Position>,
+    pub keyboard_selection_active: bool,
 }
 
 impl Grid {
@@ -826,6 +828,8 @@ impl Grid {
             plugin_highlights: HashMap::new(),
             hover_position: None,
             cached_hover_tooltip: None,
+            selection_cursor: None,
+            keyboard_selection_active: false,
         }
     }
     pub fn render_full_viewport(&mut self) {
@@ -1482,6 +1486,29 @@ impl Grid {
                     .contains_row(character_chunk.y.saturating_sub(content_y))
                 {
                     character_chunk.add_selection_and_colors(*hs, content_x, content_y);
+                }
+            }
+            // Render selection cursor as a single inverted-color cell.
+            if let Some(cursor_pos) = self.selection_cursor {
+                let cursor_row = cursor_pos.line.0 as usize;
+                if cursor_row == character_chunk.y.saturating_sub(content_y) {
+                    let col = cursor_pos.column.0 as u16;
+                    let mut cursor_sel = Selection::default();
+                    cursor_sel.start(Position::new(cursor_row as i32, col));
+                    cursor_sel.end(Position::new(cursor_row as i32, col + 1));
+                    character_chunk.add_selection_and_colors(
+                        HighlightSelection {
+                            selection: cursor_sel,
+                            bg: Some(AnsiCode::RgbCode((255, 255, 255))),
+                            fg: Some(AnsiCode::RgbCode((0, 0, 0))),
+                            bold: false,
+                            italic: false,
+                            underline: false,
+                            layer: HighlightLayer::ActionFeedback,
+                        },
+                        content_x,
+                        content_y,
+                    );
                 }
             }
         }
@@ -2479,6 +2506,218 @@ impl Grid {
     pub fn reset_selection(&mut self) {
         let old_selection = self.selection;
         self.selection.reset();
+        self.update_selected_lines(&old_selection, &self.selection.clone());
+        self.mark_for_rerender();
+    }
+    // ── Selection cursor methods ──────────────────────────────────────
+    pub fn init_selection_cursor(&mut self) {
+        let line = (self.height / 2) as isize;
+        let col = self.width / 2;
+        self.selection_cursor = Some(Position::new(line as i32, col as u16));
+        self.mark_for_rerender();
+    }
+    pub fn move_selection_cursor_up(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            if pos.line.0 > 0 {
+                pos.line.0 -= 1;
+            } else {
+                self.scroll_up_one_line();
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_down(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            if (pos.line.0 as usize) < self.height.saturating_sub(1) {
+                pos.line.0 += 1;
+            } else {
+                self.scroll_down_one_line();
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_left(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            if pos.column.0 > 0 {
+                pos.column.0 -= 1;
+            } else if pos.line.0 > 0 {
+                pos.line.0 -= 1;
+                pos.column.0 = self.width.saturating_sub(1);
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_right(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            if pos.column.0 < self.width.saturating_sub(1) {
+                pos.column.0 += 1;
+            } else if (pos.line.0 as usize) < self.height.saturating_sub(1) {
+                pos.line.0 += 1;
+                pos.column.0 = 0;
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_word_forward(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            let line_idx = pos.line.0 as usize;
+            if let Some(row) = self.viewport.get(line_idx) {
+                let abs_idx = row.absolute_character_index(pos.column.0);
+                // find next word boundary
+                let next = row.columns.iter().skip(abs_idx + 1)
+                    .position(|tc| tc.character == ' ')
+                    .map(|i| i + abs_idx + 1)
+                    .unwrap_or(row.columns.len().saturating_sub(1));
+                let new_col = next + row.excess_width_until(next);
+                pos.column.0 = std::cmp::min(new_col, self.width.saturating_sub(1));
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_word_backward(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            let line_idx = pos.line.0 as usize;
+            if let Some(row) = self.viewport.get(line_idx) {
+                let abs_idx = row.absolute_character_index(pos.column.0);
+                let prev = row.columns.iter().take(abs_idx).enumerate().rev()
+                    .find(|(_, tc)| tc.character == ' ')
+                    .map(|(i, _)| i + 1)
+                    .unwrap_or(0);
+                let new_col = prev + row.excess_width_until(prev);
+                pos.column.0 = new_col;
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_line_start(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            pos.column.0 = 0;
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_line_end(&mut self) {
+        if let Some(ref mut pos) = self.selection_cursor {
+            let line_idx = pos.line.0 as usize;
+            if let Some(row) = self.viewport.get(line_idx) {
+                let last = row.columns.iter().rposition(|tc| tc.character != ' ')
+                    .map(|i| i + row.excess_width_until(i))
+                    .unwrap_or(0);
+                pos.column.0 = last;
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_half_page_up(&mut self) {
+        let half = std::cmp::max(self.height / 2, 1);
+        for _ in 0..half {
+            self.move_selection_cursor_up();
+        }
+    }
+    pub fn move_selection_cursor_half_page_down(&mut self) {
+        let half = std::cmp::max(self.height / 2, 1);
+        for _ in 0..half {
+            self.move_selection_cursor_down();
+        }
+    }
+    pub fn move_selection_cursor_top(&mut self) {
+        if self.selection_cursor.is_some() {
+            while !self.lines_above.is_empty() {
+                self.scroll_up_one_line();
+            }
+            if let Some(ref mut pos) = self.selection_cursor {
+                pos.line.0 = 0;
+                pos.column.0 = 0;
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn move_selection_cursor_bottom(&mut self) {
+        if self.selection_cursor.is_some() {
+            while !self.lines_below.is_empty() {
+                self.scroll_down_one_line();
+            }
+            if let Some(ref mut pos) = self.selection_cursor {
+                pos.line.0 = self.height.saturating_sub(1) as isize;
+                pos.column.0 = 0;
+            }
+            if self.keyboard_selection_active {
+                self.update_keyboard_selection();
+            }
+            self.mark_for_rerender();
+        }
+    }
+    pub fn clear_selection_cursor(&mut self) {
+        self.selection_cursor = None;
+        self.keyboard_selection_active = false;
+        self.mark_for_rerender();
+    }
+    // ── Keyboard selection methods ────────────────────────────────────
+    pub fn start_keyboard_selection(&mut self) {
+        if let Some(pos) = self.selection_cursor {
+            self.keyboard_selection_active = true;
+            self.selection.start(pos);
+            self.mark_for_rerender();
+        }
+    }
+    pub fn start_keyboard_line_selection(&mut self) {
+        if let Some(pos) = self.selection_cursor {
+            self.keyboard_selection_active = true;
+            let start = Position::new(pos.line.0 as i32, 0);
+            let end_col = self.viewport.get(pos.line.0 as usize)
+                .map(|r| r.columns.len().saturating_sub(r.excess_width()))
+                .unwrap_or(self.width) as u16;
+            let end = Position::new(pos.line.0 as i32, end_col);
+            self.selection.set_start_and_end_positions(start, end);
+            self.mark_for_rerender();
+        }
+    }
+    fn update_keyboard_selection(&mut self) {
+        if let Some(pos) = self.selection_cursor {
+            if self.keyboard_selection_active {
+                let old_selection = self.selection;
+                self.selection.to(pos);
+                self.update_selected_lines(&old_selection, &self.selection.clone());
+            }
+        }
+    }
+    pub fn end_keyboard_selection(&mut self) {
+        if let Some(pos) = self.selection_cursor {
+            self.selection.end(pos);
+            self.keyboard_selection_active = false;
+            self.mark_for_rerender();
+        }
+    }
+    pub fn cancel_keyboard_selection(&mut self) {
+        let old_selection = self.selection;
+        self.selection.reset();
+        self.keyboard_selection_active = false;
         self.update_selected_lines(&old_selection, &self.selection.clone());
         self.mark_for_rerender();
     }

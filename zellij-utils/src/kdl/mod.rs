@@ -81,6 +81,23 @@ macro_rules! parse_kdl_action_arguments {
                 "PreviousSwapLayout" => Ok(Action::PreviousSwapLayout),
                 "NextSwapLayout" => Ok(Action::NextSwapLayout),
                 "Clear" => Ok(Action::ClearScreen),
+                "SelectMoveCursorUp" => Ok(Action::SelectMoveCursorUp),
+                "SelectMoveCursorDown" => Ok(Action::SelectMoveCursorDown),
+                "SelectMoveCursorLeft" => Ok(Action::SelectMoveCursorLeft),
+                "SelectMoveCursorRight" => Ok(Action::SelectMoveCursorRight),
+                "SelectMoveCursorWordForward" => Ok(Action::SelectMoveCursorWordForward),
+                "SelectMoveCursorWordBackward" => Ok(Action::SelectMoveCursorWordBackward),
+                "SelectMoveCursorLineStart" => Ok(Action::SelectMoveCursorLineStart),
+                "SelectMoveCursorLineEnd" => Ok(Action::SelectMoveCursorLineEnd),
+                "SelectMoveCursorHalfPageUp" => Ok(Action::SelectMoveCursorHalfPageUp),
+                "SelectMoveCursorHalfPageDown" => Ok(Action::SelectMoveCursorHalfPageDown),
+                "SelectMoveCursorTop" => Ok(Action::SelectMoveCursorTop),
+                "SelectMoveCursorBottom" => Ok(Action::SelectMoveCursorBottom),
+                "SelectStart" => Ok(Action::SelectStart),
+                "SelectStartLine" => Ok(Action::SelectStartLine),
+                "SelectCopy" => Ok(Action::SelectCopy),
+                "SelectCopyAndExit" => Ok(Action::SelectCopyAndExit),
+                "SelectCancel" => Ok(Action::SelectCancel),
                 _ => Err(ConfigError::new_kdl_error(
                     format!("Unsupported action: {:?}", $action_name),
                     $action_node.span().offset(),
@@ -1312,6 +1329,23 @@ impl Action {
             Action::TogglePanePinned => Some(KdlNode::new("TogglePanePinned")),
             Action::TogglePaneInGroup => Some(KdlNode::new("TogglePaneInGroup")),
             Action::ToggleGroupMarking => Some(KdlNode::new("ToggleGroupMarking")),
+            Action::SelectMoveCursorUp => Some(KdlNode::new("SelectMoveCursorUp")),
+            Action::SelectMoveCursorDown => Some(KdlNode::new("SelectMoveCursorDown")),
+            Action::SelectMoveCursorLeft => Some(KdlNode::new("SelectMoveCursorLeft")),
+            Action::SelectMoveCursorRight => Some(KdlNode::new("SelectMoveCursorRight")),
+            Action::SelectMoveCursorWordForward => Some(KdlNode::new("SelectMoveCursorWordForward")),
+            Action::SelectMoveCursorWordBackward => Some(KdlNode::new("SelectMoveCursorWordBackward")),
+            Action::SelectMoveCursorLineStart => Some(KdlNode::new("SelectMoveCursorLineStart")),
+            Action::SelectMoveCursorLineEnd => Some(KdlNode::new("SelectMoveCursorLineEnd")),
+            Action::SelectMoveCursorHalfPageUp => Some(KdlNode::new("SelectMoveCursorHalfPageUp")),
+            Action::SelectMoveCursorHalfPageDown => Some(KdlNode::new("SelectMoveCursorHalfPageDown")),
+            Action::SelectMoveCursorTop => Some(KdlNode::new("SelectMoveCursorTop")),
+            Action::SelectMoveCursorBottom => Some(KdlNode::new("SelectMoveCursorBottom")),
+            Action::SelectStart => Some(KdlNode::new("SelectStart")),
+            Action::SelectStartLine => Some(KdlNode::new("SelectStartLine")),
+            Action::SelectCopy => Some(KdlNode::new("SelectCopy")),
+            Action::SelectCopyAndExit => Some(KdlNode::new("SelectCopyAndExit")),
+            Action::SelectCancel => Some(KdlNode::new("SelectCancel")),
             _ => None,
         }
     }
@@ -2234,6 +2268,57 @@ impl TryFrom<(&KdlNode, &Options)> for Action {
             "TogglePanePinned" => Ok(Action::TogglePanePinned),
             "TogglePaneInGroup" => Ok(Action::TogglePaneInGroup),
             "ToggleGroupMarking" => Ok(Action::ToggleGroupMarking),
+            "SelectMoveCursorUp" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorDown" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorLeft" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorRight" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorWordForward" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorWordBackward" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorLineStart" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorLineEnd" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorHalfPageUp" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorHalfPageDown" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorTop" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectMoveCursorBottom" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectStart" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectStartLine" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectCopy" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectCopyAndExit" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "SelectCancel" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
             _ => Err(ConfigError::new_kdl_error(
                 format!("Unsupported action: {}", action_name).into(),
                 kdl_action.span().offset(),
@@ -4703,6 +4788,7 @@ impl Keybinds {
         encode_single_input_mode!(Scroll);
         encode_single_input_mode!(Search);
         encode_single_input_mode!(Session);
+        encode_single_input_mode!(Select);
 
         for (input_modes, keybinds) in minimized {
             if input_modes.is_empty() {
